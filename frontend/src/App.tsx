@@ -1,4 +1,5 @@
 import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
+import Router from "./components/Router";
 import { MaliciousCheckPage } from "./pages/MaliciousCheckPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { WifiDetectorPage } from "./pages/WifiDetectorPage";
@@ -40,6 +41,10 @@ export function AppShell() {
               </NavLink>
             ))}
           </nav>
+        </div>
+
+        <div className="hidden lg:flex flex-col items-center justify-center p-4 border-t-2 border-[#111111] bg-[#F5F5F0] text-[#111111]">
+          <Router fill="#F5F5F0" style={{ width: 195 }} />
         </div>
       </aside>
 

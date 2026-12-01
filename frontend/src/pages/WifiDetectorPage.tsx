@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, getWsUrl } from "../api";
+import RotatingEarth from "../components/RotatingEarth";
 import { SeverityBadge } from "../components/SeverityBadge";
 import type { AccessPoint, DashboardSummary } from "../types";
 
@@ -78,6 +79,13 @@ export function WifiDetectorPage() {
 
   const iface = summary?.interfaces?.[0];
   const maliciousCount = (summary?.rogue_aps ?? 0) + (summary?.suspicious_aps ?? 0);
+  const weakSecurityCount = aps.filter((a) => {
+    const s = (a.security || "").toUpperCase();
+    return s.includes("OPEN") || s.includes("NONE") || s.includes("WEP");
+  }).length;
+  const lastSeen = aps[0]?.last_seen
+    ? new Date(aps[0].last_seen).toLocaleTimeString()
+    : "—";
 
   return (
     <div className="space-y-5">
@@ -126,41 +134,80 @@ export function WifiDetectorPage() {
         </div>
       )}
 
-      {/* Summary Stat Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <div className="border-2 border-[#111111] bg-[#111111] p-3 text-white shadow-[3px_3px_0px_#FF551A]">
-          <div className="text-[10px] font-bold uppercase text-white/70">TOTAL WI-FI</div>
-          <div className="mt-1 font-dos text-3xl font-extrabold">
-            {String(summary?.total_aps ?? 0).padStart(2, "0")}
+      {/* Summary Stat Cards + Interactive Globe */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 items-stretch">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:grid-rows-2 lg:col-span-2 h-full">
+          <div className="border-2 border-[#111111] bg-[#111111] p-3 text-white shadow-[3px_3px_0px_#FF551A] flex flex-col justify-between">
+            <div className="text-[10px] font-bold uppercase text-white/70">TOTAL WI-FI</div>
+            <div className="mt-1 font-dos text-3xl font-extrabold">
+              {String(summary?.total_aps ?? 0).padStart(2, "0")}
+            </div>
+          </div>
+          <div className="crt-panel p-3 flex flex-col justify-between">
+            <div className="text-[10px] font-bold uppercase text-[#575752]">MALICIOUS / ROGUE</div>
+            <div className="mt-1 font-dos text-3xl font-extrabold text-[#D91E18]">
+              {String(summary?.rogue_aps ?? 0).padStart(2, "0")}
+            </div>
+          </div>
+          <div className="crt-panel p-3 flex flex-col justify-between">
+            <div className="text-[10px] font-bold uppercase text-[#575752]">SUSPICIOUS</div>
+            <div className="mt-1 font-dos text-3xl font-extrabold text-[#FF551A]">
+              {String(summary?.suspicious_aps ?? 0).padStart(2, "0")}
+            </div>
+          </div>
+          <div className="crt-panel p-3 flex flex-col justify-between">
+            <div className="text-[10px] font-bold uppercase text-[#575752]">SAFE / TRUSTED</div>
+            <div className="mt-1 font-dos text-3xl font-extrabold">
+              {String(summary?.trusted_aps ?? 0).padStart(2, "0")}
+            </div>
+          </div>
+          <div className="border-2 border-[#111111] bg-[#FF551A] p-3 text-[#111111] shadow-[3px_3px_0px_#111111] sm:col-span-2 flex flex-col justify-between">
+            <div className="flex items-center justify-between border-b border-[#111111]/30 pb-1">
+              <span className="text-[10px] font-bold uppercase">THREAT STATUS</span>
+              <span className="bg-[#111111] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                {iface?.state ? iface.state.toUpperCase() : "READY"}
+              </span>
+            </div>
+
+            <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+              <div>
+                <div className="font-dos text-2xl font-extrabold uppercase leading-none">
+                  {maliciousCount > 0 ? `${maliciousCount} FLAGGED` : "CLEAR"}
+                </div>
+                <div className="mt-1.5 font-mono text-[10px] font-bold space-y-0.5">
+                  <div>ADAPTER: {iface?.name || "N/A"}</div>
+                  <div>
+                    LINK: {iface?.current_ssid || "DISCONNECTED"}
+                    {iface?.current_channel ? ` (CH ${iface.current_channel})` : ""}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5 font-mono text-[10px]">
+                <div className="border border-[#111111] bg-white/85 px-2 py-1">
+                  <div className="text-[#575752] font-bold">UNKNOWN</div>
+                  <div className="font-extrabold text-xs">{summary?.unknown_aps ?? 0}</div>
+                </div>
+                <div className="border border-[#111111] bg-white/85 px-2 py-1">
+                  <div className="text-[#575752] font-bold">OPEN/WEAK</div>
+                  <div className="font-extrabold text-xs">{weakSecurityCount}</div>
+                </div>
+                <div className="border border-[#111111] bg-white/85 px-2 py-1">
+                  <div className="text-[#575752] font-bold">ALERTS</div>
+                  <div className="font-extrabold text-xs">
+                    {summary?.total_events ?? 0} ({summary?.critical_events ?? 0} CRIT)
+                  </div>
+                </div>
+                <div className="border border-[#111111] bg-white/85 px-2 py-1">
+                  <div className="text-[#575752] font-bold">LAST SCAN</div>
+                  <div className="font-extrabold text-xs truncate">{lastSeen}</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        <div className="crt-panel p-3">
-          <div className="text-[10px] font-bold uppercase text-[#575752]">MALICIOUS / ROGUE</div>
-          <div className="mt-1 font-dos text-3xl font-extrabold text-[#D91E18]">
-            {String(summary?.rogue_aps ?? 0).padStart(2, "0")}
-          </div>
-        </div>
-        <div className="crt-panel p-3">
-          <div className="text-[10px] font-bold uppercase text-[#575752]">SUSPICIOUS</div>
-          <div className="mt-1 font-dos text-3xl font-extrabold text-[#FF551A]">
-            {String(summary?.suspicious_aps ?? 0).padStart(2, "0")}
-          </div>
-        </div>
-        <div className="crt-panel p-3">
-          <div className="text-[10px] font-bold uppercase text-[#575752]">SAFE / TRUSTED</div>
-          <div className="mt-1 font-dos text-3xl font-extrabold">
-            {String(summary?.trusted_aps ?? 0).padStart(2, "0")}
-          </div>
-        </div>
-        <div className="border-2 border-[#111111] bg-[#FF551A] p-3 text-[#111111] shadow-[3px_3px_0px_#111111]">
-          <div className="text-[10px] font-bold uppercase">THREAT STATUS</div>
-          <div className="mt-1 font-dos text-lg font-extrabold uppercase">
-            {maliciousCount > 0 ? `${maliciousCount} FLAGGED` : "CLEAR"}
-          </div>
-          <div className="font-mono text-[10px] font-bold">
-            ADAPTER: {iface?.name || "N/A"}
-          </div>
-        </div>
+
+        <RotatingEarth width={380} height={210} />
       </div>
 
       {/* Search & Filter */}
