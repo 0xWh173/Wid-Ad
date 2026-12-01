@@ -80,4 +80,24 @@ export const api = {
     }),
   exportJsonUrl: () => `${API_BASE}/api/reports/export.json`,
   exportPdfUrl: () => `${API_BASE}/api/reports/export.pdf`,
+  adminGenerateMock: (payload?: {
+    ssid?: string;
+    bssid?: string;
+    security?: string;
+    channel?: number;
+    signal_strength?: number;
+    trust_status?: "ROGUE" | "SUSPICIOUS" | "UNKNOWN" | "TRUSTED";
+    reason?: string;
+  }) =>
+    req<Record<string, unknown>>("/api/admin/generate-mock", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload ?? {}),
+    }),
+  adminClearAll: (includeTrusted = false) =>
+    req(`/api/admin/clear-all?include_trusted=${includeTrusted}`, { method: "DELETE" }),
+  adminDeleteAp: (bssid: string) =>
+    req(`/api/admin/access-points/${encodeURIComponent(bssid)}`, { method: "DELETE" }),
+  adminDeleteEvent: (eventId: string) =>
+    req(`/api/admin/events/${encodeURIComponent(eventId)}`, { method: "DELETE" }),
 };

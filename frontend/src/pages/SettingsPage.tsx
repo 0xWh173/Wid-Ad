@@ -41,19 +41,19 @@ export function SettingsPage({
   return (
     <div className="space-y-4">
       {statusMsg && (
-        <div className="border border-[#244A29] bg-[#09110A] px-3 py-1.5 text-xs text-[#70FF80]">
+        <div className="border-2 border-[#111111] bg-[#111111] px-3 py-1.5 font-mono text-xs font-bold text-[#FF551A]">
           &gt; {statusMsg}
         </div>
       )}
 
       <form onSubmit={handleSave} className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="crt-panel p-4 space-y-3">
-          <div className="border-b border-[#244A29] pb-1 text-xs font-bold">
-            CRT / DOS DISPLAY PREFERENCES
+          <div className="border-b-2 border-[#111111] pb-1.5 font-dos text-xs font-extrabold uppercase">
+            DISPLAY &amp; TEXTURE PREFERENCES
           </div>
 
-          <label className="flex items-center justify-between text-xs">
-            <span>CRT SCANLINES &amp; PHOSPHOR GLOW</span>
+          <label className="flex items-center justify-between font-mono text-xs">
+            <span>SUBTLE SCANLINE OVERLAY</span>
             <input
               type="checkbox"
               checked={settings.crt_effects === "true"}
@@ -63,8 +63,8 @@ export function SettingsPage({
             />
           </label>
 
-          <label className="flex items-center justify-between text-xs">
-            <span>CRT SCREEN FLICKER EFFECT</span>
+          <label className="flex items-center justify-between font-mono text-xs">
+            <span>SCREEN FLICKER EFFECT</span>
             <input
               type="checkbox"
               checked={settings.crt_flicker === "true"}
@@ -74,8 +74,8 @@ export function SettingsPage({
             />
           </label>
 
-          <label className="flex items-center justify-between text-xs">
-            <span>DOS BOOT SEQUENCE ON STARTUP</span>
+          <label className="flex items-center justify-between font-mono text-xs">
+            <span>SYSTEM BOOT SEQUENCE ON STARTUP</span>
             <input
               type="checkbox"
               checked={settings.boot_sequence === "true"}
@@ -87,12 +87,12 @@ export function SettingsPage({
         </div>
 
         <div className="crt-panel p-4 space-y-3">
-          <div className="border-b border-[#244A29] pb-1 text-xs font-bold">
+          <div className="border-b-2 border-[#111111] pb-1.5 font-dos text-xs font-extrabold uppercase">
             DETECTION ENGINE THRESHOLDS &amp; SCANNING
           </div>
 
-          <label className="block text-xs">
-            <span className="text-[#8BAF8C]">SCAN INTERVAL (SECONDS)</span>
+          <label className="block font-mono text-xs">
+            <span className="font-bold text-[#575752]">SCAN INTERVAL (SECONDS)</span>
             <input
               className="dos-input mt-1 w-full"
               type="number"
@@ -103,8 +103,8 @@ export function SettingsPage({
             />
           </label>
 
-          <label className="block text-xs">
-            <span className="text-[#8BAF8C]">DEAUTH FLOOD THRESHOLD (FRAMES / WINDOW)</span>
+          <label className="block font-mono text-xs">
+            <span className="font-bold text-[#575752]">DEAUTH FLOOD THRESHOLD (FRAMES / WINDOW)</span>
             <input
               className="dos-input mt-1 w-full"
               type="number"
@@ -115,8 +115,8 @@ export function SettingsPage({
             />
           </label>
 
-          <label className="block text-xs">
-            <span className="text-[#8BAF8C]">DISASSOC FLOOD THRESHOLD (FRAMES / WINDOW)</span>
+          <label className="block font-mono text-xs">
+            <span className="font-bold text-[#575752]">DISASSOC FLOOD THRESHOLD (FRAMES / WINDOW)</span>
             <input
               className="dos-input mt-1 w-full"
               type="number"
@@ -127,8 +127,8 @@ export function SettingsPage({
             />
           </label>
 
-          <label className="block text-xs">
-            <span className="text-[#8BAF8C]">BEACON ANOMALY THRESHOLD (FRAMES / WINDOW)</span>
+          <label className="block font-mono text-xs">
+            <span className="font-bold text-[#575752]">BEACON ANOMALY THRESHOLD (FRAMES / WINDOW)</span>
             <input
               className="dos-input mt-1 w-full"
               type="number"
@@ -139,8 +139,8 @@ export function SettingsPage({
             />
           </label>
 
-          <label className="block text-xs">
-            <span className="text-[#8BAF8C]">PROBE ANOMALY THRESHOLD (FRAMES / WINDOW)</span>
+          <label className="block font-mono text-xs">
+            <span className="font-bold text-[#575752]">PROBE ANOMALY THRESHOLD (FRAMES / WINDOW)</span>
             <input
               className="dos-input mt-1 w-full"
               type="number"
@@ -153,8 +153,8 @@ export function SettingsPage({
         </div>
 
         <div className="lg:col-span-2 flex justify-end">
-          <button type="submit" className="dos-btn-primary">
-            [ SAVE SETTINGS ]
+          <button type="submit" className="dos-btn-primary px-5 py-2 text-xs">
+            SAVE SETTINGS
           </button>
         </div>
       </form>

@@ -33,29 +33,37 @@ export function RogueApPage() {
   return (
     <div className="space-y-5 text-xs">
       <div className="crt-panel p-4">
-        <h1 className="font-dos text-xs text-[#70FF80]">ROGUE AP &amp; EVIL TWIN ENGINE</h1>
-        <p className="mt-1 text-[#8BAF8C]">
+        <h1 className="font-dos text-2xl font-extrabold uppercase text-[#FF551A]">
+          ROGUE AP &amp; EVIL TWIN ENGINE
+        </h1>
+        <p className="mt-1 font-mono text-[#575752]">
           Multi-indicator correlation: BSSID mismatch, security downgrade, OUI vendor mismatch, channel drift, and signal anomalies.
         </p>
       </div>
 
       {/* Flagged APs */}
       <div className="crt-panel p-4">
-        <h2 className="font-dos text-[10px] text-[#70FF80]">DETECTED ROGUE / SUSPICIOUS APs ({flagged.length})</h2>
+        <h2 className="font-dos text-sm uppercase border-b-2 border-[#111111] pb-2">
+          DETECTED ROGUE / SUSPICIOUS APs ({flagged.length})
+        </h2>
         {flagged.length === 0 ? (
-          <p className="mt-3 text-[#8BAF8C]">No rogue or suspicious APs detected.</p>
+          <p className="mt-3 font-mono text-[#575752]">No rogue or suspicious APs detected.</p>
         ) : (
           <div className="mt-3 space-y-2">
             {flagged.map((ap) => (
-              <div key={ap.bssid} className="flex flex-wrap items-center justify-between gap-2 border border-[#244A29] bg-[#050805] p-3">
+              <div
+                key={ap.bssid}
+                className="flex flex-wrap items-center justify-between gap-2 border-2 border-[#111111] bg-[#F5F5F0] p-3"
+              >
                 <div>
                   <div className="flex items-center gap-2">
                     <SeverityBadge level={ap.trust_status} />
-                    <span className="font-bold text-[#70FF80]">{ap.ssid}</span>
-                    <span className="text-[#8BAF8C]">({ap.bssid})</span>
+                    <span className="font-bold text-[#111111]">{ap.ssid}</span>
+                    <span className="font-mono text-[#575752]">({ap.bssid})</span>
                   </div>
-                  <p className="mt-1 text-[#8BAF8C]">
-                    CH {ap.channel} · {ap.security} · Vendor: {ap.vendor} · Suspicion Score: {ap.suspicion_score}/100
+                  <p className="mt-1 font-mono text-[#575752]">
+                    CH {ap.channel} · {ap.security} · Vendor: {ap.vendor} · Suspicion Score:{" "}
+                    <span className="font-bold text-[#D91E18]">{ap.suspicion_score}/100</span>
                   </p>
                 </div>
               </div>
@@ -66,21 +74,57 @@ export function RogueApPage() {
 
       {/* Register Trusted Fingerprint */}
       <div className="crt-panel p-4">
-        <h2 className="font-dos text-[10px] text-[#70FF80]">REGISTER TRUSTED NETWORK FINGERPRINT</h2>
-        <form onSubmit={add} className="mt-3 grid gap-2 sm:grid-cols-5">
-          <input value={ssid} onChange={(e) => setSsid(e.target.value)} placeholder="SSID" className="border border-[#244A29] bg-[#050805] px-2.5 py-1.5 text-[#70FF80]" />
-          <input value={bssid} onChange={(e) => setBssid(e.target.value)} placeholder="AA:BB:CC:DD:EE:FF" className="border border-[#244A29] bg-[#050805] px-2.5 py-1.5 text-[#70FF80]" />
-          <input value={security} onChange={(e) => setSecurity(e.target.value)} placeholder="WPA2/WPA3" className="border border-[#244A29] bg-[#050805] px-2.5 py-1.5 text-[#70FF80]" />
-          <input type="number" min={1} max={177} value={channel} onChange={(e) => setChannel(Number(e.target.value))} className="border border-[#244A29] bg-[#050805] px-2.5 py-1.5 text-[#70FF80]" />
-          <button type="submit" className="dos-btn-primary px-3 py-1.5">[+ REGISTER]</button>
+        <h2 className="font-dos text-sm uppercase border-b-2 border-[#111111] pb-2">
+          REGISTER TRUSTED NETWORK FINGERPRINT
+        </h2>
+        <form onSubmit={add} className="mt-3 grid gap-2 sm:grid-cols-5 font-mono">
+          <input
+            value={ssid}
+            onChange={(e) => setSsid(e.target.value)}
+            placeholder="SSID"
+            className="dos-input"
+          />
+          <input
+            value={bssid}
+            onChange={(e) => setBssid(e.target.value)}
+            placeholder="AA:BB:CC:DD:EE:FF"
+            className="dos-input"
+          />
+          <input
+            value={security}
+            onChange={(e) => setSecurity(e.target.value)}
+            placeholder="WPA2/WPA3"
+            className="dos-input"
+          />
+          <input
+            type="number"
+            min={1}
+            max={177}
+            value={channel}
+            onChange={(e) => setChannel(Number(e.target.value))}
+            className="dos-input"
+          />
+          <button type="submit" className="dos-btn-primary px-3 py-1.5">
+            + REGISTER
+          </button>
         </form>
 
-        <div className="mt-4 space-y-1.5">
+        <div className="mt-4 space-y-1.5 font-mono">
           {trusted.map((t) => (
-            <div key={t.id} className="flex items-center justify-between border border-[#244A29] bg-[#050805] px-3 py-2">
-              <span>{t.ssid} · {t.bssid} · {t.security} · CH {t.channel} · {t.vendor}</span>
-              <button type="button" onClick={() => void api.deleteTrusted(t.id).then(load)} className="dos-btn px-2 py-0.5 text-[10px]">
-                [DEL]
+            <div
+              key={t.id}
+              className="flex items-center justify-between border-2 border-[#111111] bg-[#F5F5F0] px-3 py-2"
+            >
+              <span>
+                <strong className="text-[#111111]">{t.ssid}</strong> · {t.bssid} · {t.security} · CH{" "}
+                {t.channel} · {t.vendor}
+              </span>
+              <button
+                type="button"
+                onClick={() => void api.deleteTrusted(t.id).then(load)}
+                className="dos-btn px-2 py-0.5 text-[10px]"
+              >
+                DEL
               </button>
             </div>
           ))}

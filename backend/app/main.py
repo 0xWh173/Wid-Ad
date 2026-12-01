@@ -47,6 +47,16 @@ class TerminalCommandIn(BaseModel):
     command: str = Field(min_length=1, max_length=120)
 
 
+class MockWifiIn(BaseModel):
+    ssid: str = Field(default="", max_length=64)
+    bssid: str = Field(default="", max_length=20)
+    security: str = "OPEN"
+    channel: int = Field(default=6, ge=1, le=233)
+    signal_strength: int = Field(default=88, ge=1, le=100)
+    trust_status: str = Field(default="ROGUE", pattern="^(ROGUE|SUSPICIOUS|UNKNOWN|TRUSTED)$")
+    reason: str = ""
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     settings.ensure_dirs()
@@ -375,6 +385,118 @@ async def terminal_exec(payload: TerminalCommandIn) -> dict[str, Any]:
         await clear_demo_data()
         return {"output": "DEMO DATA CLEARED."}
     return {"output": f"UNKNOWN COMMAND: {cmd}. TYPE 'HELP' FOR SUPPORTED DEFENSIVE COMMANDS."}
+
+
+@app.post("/api/admin/generate-mock")
+async def admin_generate_mock(payload: MockWifiIn | None = None) -> dict[str, Any]:
+    if payload is None or not payload.ssid.strip():
+        res = await engine.run_demo_pcap_replay()
+        return {"mode": "PRESET_MALICIOUS_DEMO", **res}
+
+    bssid = normalize_mac(payload.bssid or "DE:AD:BE:EF:13:37")
+    vendor = lookup_oui(bssid)
+    now = datetime.now(timezone.utc).isoformat()
+    band = "5GHz" if payload.channel > 14 else "2.4GHz"
+    score = 92 if payload.trust_status == "ROGUE" else (65 if payload.trust_status == "SUSPICIOUS" else 20)
+    reason = payload.reason.strip() or f"Admin-injected mock {payload.trust_status} Wi-Fi ({payload.security})"
+
+    with get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO AccessPoints (bssid, ssid, channel, frequency_band, signal_strength, security, vendor, trust_status, suspicion_score, is_demo, first_seen, last_seen)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+            ON CONFLICT(bssid) DO UPDATE SET
+                ssid=excluded.ssid,
+                channel=excluded.channel,
+                frequency_band=excluded.frequency_band,
+                signal_strength=excluded.signal_strength,
+                security=excluded.security,
+                vendor=excluded.vendor,
+                trust_status=excluded.trust_status,
+                suspicion_score=excluded.suspicion_score,
+                is_demo=1,
+                last_seen=excluded.last_seen
+            """,
+            (
+                bssid,
+                payload.ssid.strip(),
+                payload.channel,
+                band,
+                payload.signal_strength,
+                payload.security.upper(),
+                vendor,
+                payload.trust_status,
+                score,
+                now,
+                now,
+            ),
+        )
+        if payload.trust_status in ("ROGUE", "SUSPICIOUS"):
+            ev_id = f"mock-{int(datetime.now(timezone.utc).timestamp() * 1000)}"
+            sev = "CRITICAL" if payload.trust_status == "ROGUE" else "HIGH"
+            conn.execute(
+                """
+                INSERT INTO SecurityEvents (event_id, session_id, event_type, severity, ssid, bssid, source_mac, dest_mac, channel, frequency, summary, evidence_json, is_demo, created_at)
+                VALUES (?, 'admin-mock', 'EVIL_TWIN_DETECTED', ?, ?, ?, ?, '', ?, 1, ?, ?, 1, ?)
+                """,
+                (
+                    ev_id,
+                    sev,
+                    payload.ssid.strip(),
+                    bssid,
+                    bssid,
+                    payload.channel,
+                    reason,
+                    json.dumps({"source": "ADMIN_MOCK", "score": score}),
+                    now,
+                ),
+            )
+        conn.commit()
+    await engine.broadcaster.broadcast({"type": "admin_updated"})
+    return {"mode": "CUSTOM_MOCK", "ssid": payload.ssid.strip(), "bssid": bssid, "trust_status": payload.trust_status}
+
+
+@app.delete("/api/admin/clear-all")
+async def admin_clear_all(include_trusted: bool = False) -> dict[str, Any]:
+    with get_conn() as conn:
+        for tbl in (
+            "ResponseActions",
+            "ThreatDetections",
+            "SecurityEvents",
+            "NetworkObservations",
+            "AccessPoints",
+            "DeviceFingerprints",
+            "ScanSessions",
+        ):
+            conn.execute(f"DELETE FROM {tbl}")
+        if include_trusted:
+            conn.execute("DELETE FROM TrustedNetworks")
+        conn.commit()
+    await engine.broadcaster.broadcast({"type": "admin_cleared"})
+    return {"status": "cleared", "include_trusted": include_trusted}
+
+
+@app.delete("/api/admin/access-points/{bssid}")
+async def admin_delete_ap(bssid: str) -> dict[str, Any]:
+    norm = normalize_mac(bssid)
+    with get_conn() as conn:
+        cur = conn.execute("DELETE FROM AccessPoints WHERE bssid = ?", (norm,))
+        conn.commit()
+    if cur.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Access point not found")
+    await engine.broadcaster.broadcast({"type": "admin_updated"})
+    return {"deleted": norm}
+
+
+@app.delete("/api/admin/events/{event_id}")
+async def admin_delete_event(event_id: str) -> dict[str, Any]:
+    with get_conn() as conn:
+        cur = conn.execute("DELETE FROM SecurityEvents WHERE event_id = ?", (event_id,))
+        conn.commit()
+    if cur.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Event not found")
+    await engine.broadcaster.broadcast({"type": "admin_updated"})
+    return {"deleted": event_id}
 
 
 @app.websocket("/ws/events")

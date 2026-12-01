@@ -61,17 +61,11 @@ beforeEach(() => {
 });
 
 describe("WIFI GUARD App", () => {
-  it("renders Retro CRT / DOS header and navigation links", async () => {
+  it("renders focused Wi-Fi Detector navigation links", async () => {
     render(<App />);
-    expect(
-      await screen.findByText(/WIFI GUARD \/\/ REAL-TIME DEFENDER/i)
-    ).toBeInTheDocument();
-    expect(screen.getByText("[01.DASHBOARD]")).toBeInTheDocument();
-    expect(screen.getByText("[02.LIVE_WIFI]")).toBeInTheDocument();
-    expect(screen.getByText("[03.ROGUE_AP]")).toBeInTheDocument();
-    expect(screen.getByText("[04.EVENTS_&_ATTACKS]")).toBeInTheDocument();
-    expect(screen.getByText("[05.TOPOLOGY_&_DEVICES]")).toBeInTheDocument();
-    expect(screen.getByText("[06.RESPONSE_&_REPORTS]")).toBeInTheDocument();
-    expect(screen.getByText("[07.SETTINGS]")).toBeInTheDocument();
+    expect(await screen.findByText(/WIFI GUARD/i)).toBeInTheDocument();
+    expect(screen.getByText("01.WIFI_DETECT")).toBeInTheDocument();
+    expect(screen.getByText("02.MALICIOUS_CHECK")).toBeInTheDocument();
+    expect(screen.getByText("03.REPORTS")).toBeInTheDocument();
   });
 });

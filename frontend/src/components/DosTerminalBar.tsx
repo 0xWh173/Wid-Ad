@@ -24,18 +24,28 @@ export function DosTerminalBar({ onCommandExecuted }: { onCommandExecuted?: () =
   };
 
   return (
-    <div className="crt-panel mt-6 p-3 text-xs">
-      <div className="mb-2 whitespace-pre-wrap text-[#8BAF8C]">{output}</div>
-      <form onSubmit={run} className="flex items-center gap-2 border-t border-[#244A29] pt-2">
-        <span className="font-bold text-[#70FF80]">C:\WIFIGUARD&gt;</span>
+    <div className="border-2 border-[#111111] bg-[#111111] p-3 text-xs text-white shadow-[3px_3px_0px_#FF551A]">
+      <div className="mb-2 flex items-center justify-between border-b border-white/20 pb-1.5">
+        <span className="font-bold uppercase tracking-wider text-[#FF551A]">
+          COMMAND CONSOLE // SEC-OPS CLI
+        </span>
+        <span className="font-mono text-[10px] text-white/60">PASSIVE MODE</span>
+      </div>
+      <div className="mb-2 whitespace-pre-wrap font-mono text-white/80">{output}</div>
+      <form onSubmit={run} className="flex items-center gap-2 border-t border-white/20 pt-2">
+        <span className="font-mono font-bold text-[#FF551A]">WIFIGUARD&gt;</span>
         <input
           type="text"
           value={cmd}
           onChange={(e) => setCmd(e.target.value)}
           placeholder="HELP | STATUS | INTERFACES | SCAN | START | STOP | DEMO"
-          className="flex-1 bg-transparent text-[#70FF80] placeholder-[#3c6b42] outline-none"
+          className="flex-1 bg-transparent font-mono text-white placeholder-white/40 outline-none"
         />
-        <button type="submit" disabled={busy} className="dos-btn px-3 py-1 text-[10px]">
+        <button
+          type="submit"
+          disabled={busy}
+          className="border-2 border-[#FF551A] bg-[#FF551A] px-3 py-1 text-[10px] font-extrabold text-[#111111] hover:bg-white"
+        >
           EXEC
         </button>
       </form>

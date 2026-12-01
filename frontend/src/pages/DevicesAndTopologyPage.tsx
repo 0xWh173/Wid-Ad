@@ -53,10 +53,10 @@ export function DevicesAndTopologyPage({ refreshSignal }: { refreshSignal: numbe
   const selectedNode = topology.nodes.find((n) => n.id === selectedId) || null;
 
   const nodeColor = (status: string, kind: string) => {
-    if (status === "ROGUE") return "#FF4D4D";
-    if (status === "SUSPICIOUS") return "#FFB000";
-    if (status === "TRUSTED") return "#70FF80";
-    return kind === "CLIENT" ? "#8BAF8C" : "#44CC55";
+    if (status === "ROGUE") return "#D91E18";
+    if (status === "SUSPICIOUS") return "#FF551A";
+    if (status === "TRUSTED") return "#111111";
+    return kind === "CLIENT" ? "#575752" : "#111111";
   };
 
   return (
@@ -64,40 +64,42 @@ export function DevicesAndTopologyPage({ refreshSignal }: { refreshSignal: numbe
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-2">
           <button
-            className={tab === "topology" ? "dos-btn-primary" : "dos-btn"}
+            className={tab === "topology" ? "dos-btn-primary px-3 py-1.5 text-xs" : "dos-btn px-3 py-1.5 text-xs"}
             onClick={() => setTab("topology")}
           >
-            [ NETWORK TOPOLOGY ({topology.nodes.length}) ]
+            NETWORK TOPOLOGY ({topology.nodes.length})
           </button>
           <button
-            className={tab === "devices" ? "dos-btn-primary" : "dos-btn"}
+            className={tab === "devices" ? "dos-btn-primary px-3 py-1.5 text-xs" : "dos-btn px-3 py-1.5 text-xs"}
             onClick={() => setTab("devices")}
           >
-            [ DEVICE INVENTORY ({devices.length}) ]
+            DEVICE INVENTORY ({devices.length})
           </button>
         </div>
-        <button className="dos-btn" onClick={load}>
-          [ REFRESH ]
+        <button className="dos-btn px-3 py-1.5 text-xs" onClick={load}>
+          REFRESH
         </button>
       </div>
 
       {tab === "topology" ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="crt-panel p-3 lg:col-span-2">
-            <div className="mb-2 flex items-center justify-between border-b border-[#244A29] pb-1 text-xs">
-              <span className="font-bold">RF TOPOLOGY MAP // CLICK NODE FOR INTEL</span>
-              <span className="text-[#8BAF8C]">
-                GREEN=TRUSTED | AMBER=SUSPICIOUS | RED=ROGUE
+            <div className="mb-2 flex items-center justify-between border-b-2 border-[#111111] pb-1.5 text-xs">
+              <span className="font-dos font-extrabold uppercase">
+                RF TOPOLOGY MAP // CLICK NODE FOR INTEL
+              </span>
+              <span className="font-mono text-[10px] font-bold text-[#575752]">
+                BLACK=TRUSTED | ORANGE=SUSPICIOUS | RED=ROGUE
               </span>
             </div>
             {topology.nodes.length === 0 ? (
-              <div className="py-16 text-center text-xs text-[#8BAF8C]">
+              <div className="py-16 text-center font-mono text-xs text-[#575752]">
                 NO TOPOLOGY NODES YET. RUN A LIVE SCAN OR DEMO PCAP REPLAY.
               </div>
             ) : (
               <svg
                 viewBox={`0 0 ${layout.width} ${layout.height}`}
-                className="w-full rounded border border-[#244A29] bg-[#040704]"
+                className="w-full border-2 border-[#111111] bg-[#F5F5F0]"
               >
                 {topology.edges.map((e, idx) => {
                   const s = layout.positions.get(e.source);
@@ -110,7 +112,7 @@ export function DevicesAndTopologyPage({ refreshSignal }: { refreshSignal: numbe
                       y1={s.y}
                       x2={t.x}
                       y2={t.y}
-                      stroke="#244A29"
+                      stroke="#111111"
                       strokeWidth="1.5"
                       strokeDasharray="4 3"
                     />
@@ -133,17 +135,17 @@ export function DevicesAndTopologyPage({ refreshSignal }: { refreshSignal: numbe
                           cy={pos.y}
                           r={node.kind === "AP" ? 24 : 18}
                           fill="none"
-                          stroke="#70FF80"
-                          strokeWidth="1.5"
-                          strokeDasharray="3 2"
+                          stroke="#FF551A"
+                          strokeWidth="2.5"
+                          strokeDasharray="4 2"
                         />
                       )}
                       {node.kind === "AP" ? (
                         <polygon
                           points={`${pos.x},${pos.y - 16} ${pos.x + 15},${pos.y + 11} ${pos.x - 15},${pos.y + 11}`}
-                          fill="#09110A"
+                          fill="#FFFFFF"
                           stroke={fill}
-                          strokeWidth="2"
+                          strokeWidth="2.5"
                         />
                       ) : (
                         <rect
@@ -151,17 +153,18 @@ export function DevicesAndTopologyPage({ refreshSignal }: { refreshSignal: numbe
                           y={pos.y - 11}
                           width="22"
                           height="22"
-                          fill="#09110A"
+                          fill="#FFFFFF"
                           stroke={fill}
-                          strokeWidth="2"
+                          strokeWidth="2.5"
                         />
                       )}
                       <text
                         x={pos.x}
                         y={pos.y + 26}
                         textAnchor="middle"
-                        fill={fill}
+                        fill="#111111"
                         fontSize="10"
+                        fontWeight="700"
                         fontFamily="monospace"
                       >
                         {node.label.slice(0, 18)}
@@ -174,52 +177,53 @@ export function DevicesAndTopologyPage({ refreshSignal }: { refreshSignal: numbe
           </div>
 
           <div className="crt-panel p-3">
-            <div className="mb-2 border-b border-[#244A29] pb-1 text-xs font-bold">
+            <div className="mb-2 border-b-2 border-[#111111] pb-1.5 font-dos text-xs font-extrabold uppercase">
               NODE INSPECTOR
             </div>
             {selectedNode ? (
-              <div className="space-y-2 text-xs">
+              <div className="space-y-2 font-mono text-xs">
                 <div>
-                  <span className="text-[#8BAF8C]">ID/MAC:</span>{" "}
+                  <span className="text-[#575752]">ID/MAC:</span>{" "}
                   <span className="font-bold">{selectedNode.id}</span>
                 </div>
                 <div>
-                  <span className="text-[#8BAF8C]">LABEL:</span> {selectedNode.label}
+                  <span className="text-[#575752]">LABEL:</span> {selectedNode.label}
                 </div>
                 <div>
-                  <span className="text-[#8BAF8C]">TYPE:</span> {selectedNode.kind}
+                  <span className="text-[#575752]">TYPE:</span> {selectedNode.kind}
                 </div>
                 <div>
-                  <span className="text-[#8BAF8C]">STATUS:</span> {selectedNode.status}
+                  <span className="text-[#575752]">STATUS:</span>{" "}
+                  <span className="font-bold text-[#FF551A]">{selectedNode.status}</span>
                 </div>
                 {selectedNode.vendor && (
                   <div>
-                    <span className="text-[#8BAF8C]">VENDOR:</span> {selectedNode.vendor}
+                    <span className="text-[#575752]">VENDOR:</span> {selectedNode.vendor}
                   </div>
                 )}
                 {selectedNode.security && (
                   <div>
-                    <span className="text-[#8BAF8C]">SECURITY:</span> {selectedNode.security}
+                    <span className="text-[#575752]">SECURITY:</span> {selectedNode.security}
                   </div>
                 )}
                 {selectedNode.channel !== undefined && selectedNode.channel !== null && (
                   <div>
-                    <span className="text-[#8BAF8C]">CHANNEL:</span> {selectedNode.channel}
+                    <span className="text-[#575752]">CHANNEL:</span> {selectedNode.channel}
                   </div>
                 )}
                 {selectedNode.signal !== undefined && selectedNode.signal !== null && (
                   <div>
-                    <span className="text-[#8BAF8C]">SIGNAL:</span> {selectedNode.signal} dBm
+                    <span className="text-[#575752]">SIGNAL:</span> {selectedNode.signal} dBm
                   </div>
                 )}
                 {selectedNode.is_demo && (
-                  <div className="border border-amber-500/40 bg-amber-950/20 px-2 py-1 text-amber-300">
+                  <div className="border-2 border-[#111111] bg-[#FF551A] px-2 py-1 font-bold text-[#111111]">
                     SOURCE: DEMO_PCAP REPLAY
                   </div>
                 )}
               </div>
             ) : (
-              <div className="text-xs text-[#8BAF8C]">
+              <div className="font-mono text-xs text-[#575752]">
                 SELECT ANY ACCESS POINT OR CLIENT NODE ON THE MAP TO INSPECT ATTRIBUTES.
               </div>
             )}
@@ -227,13 +231,13 @@ export function DevicesAndTopologyPage({ refreshSignal }: { refreshSignal: numbe
         </div>
       ) : (
         <div className="crt-panel p-3">
-          <div className="mb-2 border-b border-[#244A29] pb-1 text-xs font-bold">
+          <div className="mb-2 border-b-2 border-[#111111] pb-1.5 font-dos text-xs font-extrabold uppercase">
             DEVICE FINGERPRINT INVENTORY (PRIVACY-AWARE: NO PAYLOADS, NO PERSISTENT RANDOM MAC TRACKING)
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left font-mono text-xs">
               <thead>
-                <tr className="border-b border-[#244A29] text-[#8BAF8C]">
+                <tr className="border-b-2 border-[#111111] text-[#575752]">
                   <th className="py-1.5 pr-3">MAC ADDRESS</th>
                   <th className="py-1.5 pr-3">VENDOR / OUI</th>
                   <th className="py-1.5 pr-3">CLASSIFICATION</th>
@@ -246,28 +250,30 @@ export function DevicesAndTopologyPage({ refreshSignal }: { refreshSignal: numbe
               <tbody>
                 {devices.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-4 text-center text-[#8BAF8C]">
+                    <td colSpan={7} className="py-4 text-center text-[#575752]">
                       NO DEVICES FINGERPRINTED YET.
                     </td>
                   </tr>
                 ) : (
                   devices.map((d) => (
-                    <tr key={d.mac} className="border-b border-[#244A29]/40">
+                    <tr key={d.mac} className="border-b border-[#111111]/20 hover:bg-[#F5F5F0]">
                       <td className="py-1.5 pr-3 font-bold">{d.mac}</td>
-                      <td className="py-1.5 pr-3 text-[#8BAF8C]">{d.vendor}</td>
+                      <td className="py-1.5 pr-3 text-[#575752]">{d.vendor}</td>
                       <td className="py-1.5 pr-3">{d.device_type}</td>
-                      <td className="py-1.5 pr-3 text-[#8BAF8C]">
+                      <td className="py-1.5 pr-3 text-[#575752]">
                         {d.associated_bssid || "—"}
                       </td>
-                      <td className="py-1.5 pr-3">{d.trust_status}</td>
+                      <td className="py-1.5 pr-3 font-bold">{d.trust_status}</td>
                       <td className="py-1.5 pr-3">
                         {d.is_randomized ? (
-                          <span className="text-amber-300">YES (EPHEMERAL)</span>
+                          <span className="bg-[#FF551A] px-1 font-bold text-[#111111]">
+                            YES (EPHEMERAL)
+                          </span>
                         ) : (
                           "NO"
                         )}
                       </td>
-                      <td className="py-1.5 pr-3 text-[#8BAF8C]">
+                      <td className="py-1.5 pr-3 text-[#575752]">
                         {d.last_seen.slice(11, 19)}
                       </td>
                     </tr>
