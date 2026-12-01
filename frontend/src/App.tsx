@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
+import PullCord from "./components/PullCord";
 import Router from "./components/Router";
 import { MaliciousCheckPage } from "./pages/MaliciousCheckPage";
 import { ReportsPage } from "./pages/ReportsPage";
@@ -11,6 +13,16 @@ const NAV_ITEMS = [
 ];
 
 export function AppShell() {
+  const [lightMode, setLightMode] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("wifiguard_theme") !== "dark";
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark-theme", !lightMode);
+    localStorage.setItem("wifiguard_theme", lightMode ? "light" : "dark");
+  }, [lightMode]);
+
   return (
     <div className="min-h-screen text-[#111111] relative flex flex-col lg:flex-row">
       {/* Left Brutalist Sidebar */}
@@ -44,7 +56,7 @@ export function AppShell() {
         </div>
 
         <div className="hidden lg:flex flex-col items-center justify-center p-4 border-t-2 border-[#111111] bg-[#F5F5F0] text-[#111111]">
-          <Router fill="#F5F5F0" style={{ width: 195 }} />
+          <Router fill={lightMode ? "#F5F5F0" : "#1B1B1B"} style={{ width: 195 }} />
         </div>
       </aside>
 
@@ -55,6 +67,17 @@ export function AppShell() {
             PASSIVE WI-FI DETECTION &amp; MALICIOUS SSID ANALYZER
           </div>
         </header>
+
+        {/* Hanging Pull-Cord Theme Switch in Top-Right Corner */}
+        <div className="fixed top-0 right-3 z-50">
+          <PullCord
+            checked={lightMode}
+            onCheckedChange={setLightMode}
+            label="Light / Dark Theme"
+            compactWidth={105}
+            compactHeight={130}
+          />
+        </div>
 
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 lg:p-6">
           <Routes>
