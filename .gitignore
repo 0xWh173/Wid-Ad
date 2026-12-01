@@ -1,0 +1,95 @@
+# ==============================================================================
+# WIFI GUARD — .gitignore
+# ==============================================================================
+
+# --- Node.js / Frontend ---
+node_modules/
+dist/
+build/
+.vite/
+.next/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# --- Python / Backend ---
+__pycache__/
+*.py[cod]
+*.pyo
+*$py.class
+.Python
+venv/
+.venv/
+env/
+ENV/
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+htmlcov/
+
+# --- Environment and secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials/
+secrets/
+tokens/
+
+# --- IDE and editor ---
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+
+# --- Operating system ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Logs and temporary files ---
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.bak
+*.old
+
+# --- Build and runtime artifacts ---
+artifacts/
+cache/
+.cache/
+.turbo/
+.parcel-cache/
+playwright-report/
+test-results/
+
+# --- Database and runtime files (preserve schemas/migrations/seeds) ---
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.pid
+*.sock
+
+# --- Docker and deployment runtime data ---
+docker-data/
+volumes/
+.docker/
+
+# --- Wireless monitoring & report artifacts ---
+*.pcap
+*.pcapng
+*.cap
+scan_exports/
+reports_output/
+monitoring_logs/

@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+:root {
+  --crt-bg: #050805;
+  --crt-panel: #09110a;
+  --crt-text: #70ff80;
+  --crt-muted: #8baf8c;
+  --crt-border: #244a29;
+  --crt-warn: #ffb000;
+  --crt-crit: #ff4d4d;
+}
+
+body {
+  background-color: var(--crt-bg);
+  color: var(--crt-text);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.font-dos {
+  font-family: "Press Start 2P", "VT323", monospace;
+}
+
+.font-vt {
+  font-family: "VT323", monospace;
+}
+
+.crt-panel {
+  background: var(--crt-panel);
+  border: 1px solid var(--crt-border);
+  box-shadow: inset 0 0 18px rgba(112, 255, 128, 0.04);
+}
+
+.crt-panel:hover {
+  border-color: #3f7f47;
+}
+
+.crt-glow {
+  text-shadow: 0 0 7px rgba(112, 255, 128, 0.35);
+}
+
+.dos-btn {
+  border: 1px solid var(--crt-text);
+  background: #071008;
+  color: var(--crt-text);
+  cursor: pointer;
+  transition: background-color 0.08s steps(2), color 0.08s steps(2);
+}
+
+.dos-btn:hover:not(:disabled) {
+  background: var(--crt-text);
+  color: #050805;
+}
+
+.dos-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dos-btn-primary {
+  border: 1px solid var(--crt-text);
+  background: var(--crt-text);
+  color: #050805;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dos-btn-primary:hover:not(:disabled) {
+  background: #9cffaa;
+}
+
+/* Subtle CRT Scanlines */
+.crt-scanlines::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9000;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.22) 3px,
+    rgba(0, 0, 0, 0.22) 4px
+  );
+}
+
+@keyframes crt-flicker {
+  0%, 100% { opacity: 1; }
+  97% { opacity: 0.98; }
+  98% { opacity: 0.94; }
+  99% { opacity: 0.99; }
+}
+
+.crt-flicker {
+  animation: crt-flicker 5s infinite;
+}
+
+@keyframes crt-alert-distort {
+  0%, 93%, 100% { transform: translate(0, 0); }
+  95% { transform: translate(-2px, 0); }
+  97% { transform: translate(2px, 0); }
+}
+
+.crt-critical-distort {
+  animation: crt-alert-distort 2.6s infinite steps(2);
+}
+
+@keyframes blink-cursor {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.dos-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  background: var(--crt-text);
+  animation: blink-cursor 1s infinite;
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-flicker,
+  .crt-critical-distort,
+  .dos-cursor {
+    animation: none;
+  }
+}
