@@ -12,6 +12,7 @@ const API_BASE = import.meta.env.VITE_API_URL || "";
 
 export function getWsUrl(): string {
   if (import.meta.env.VITE_WS_URL) return `${import.meta.env.VITE_WS_URL}/ws/events`;
+  if (import.meta.env.DEV) return "ws://127.0.0.1:8000/ws/events";
   const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
   return `${proto}//${window.location.host}/ws/events`;
 }

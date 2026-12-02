@@ -56,7 +56,7 @@ def parse_netsh_output(stdout: str) -> list[ObservedAP]:
             signal = 0
             channel = 0
 
-    for raw in stdout.splitlines():
+    for raw in (stdout or "").splitlines():
         line = raw.strip()
         if not line:
             continue
@@ -91,7 +91,7 @@ def parse_netsh_output(stdout: str) -> list[ObservedAP]:
 
 def parse_nmcli_output(stdout: str) -> list[ObservedAP]:
     aps: list[ObservedAP] = []
-    for raw in stdout.splitlines():
+    for raw in (stdout or "").splitlines():
         line = raw.strip()
         if not line:
             continue
@@ -132,11 +132,15 @@ def scan_os_networks() -> tuple[list[ObservedAP], str | None]:
                 ["netsh", "wlan", "show", "networks", "mode=bssid"],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 timeout=15,
             )
-            if res.returncode != 0 and not res.stdout.strip():
-                return [], res.stderr.strip() or "netsh failed to scan Wi-Fi networks."
-            return parse_netsh_output(res.stdout), None
+            stdout = res.stdout or ""
+            stderr = res.stderr or ""
+            if res.returncode != 0 and not stdout.strip():
+                return [], stderr.strip() or "netsh failed to scan Wi-Fi networks."
+            return parse_netsh_output(stdout), None
         except Exception as exc:
             return [], str(exc)
 
@@ -146,11 +150,15 @@ def scan_os_networks() -> tuple[list[ObservedAP], str | None]:
                 ["nmcli", "-t", "-f", "SSID,BSSID,SIGNAL,CHAN,SECURITY", "dev", "wifi", "list", "--rescan", "yes"],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 timeout=20,
             )
+            stdout = res.stdout or ""
+            stderr = res.stderr or ""
             if res.returncode != 0:
-                return [], res.stderr.strip() or "nmcli failed to scan Wi-Fi."
-            return parse_nmcli_output(res.stdout), None
+                return [], stderr.strip() or "nmcli failed to scan Wi-Fi."
+            return parse_nmcli_output(stdout), None
         except Exception as exc:
             return [], str(exc)
 

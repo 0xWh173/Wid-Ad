@@ -26,6 +26,8 @@ def _detect_windows_interfaces() -> list[InterfaceInfo]:
             ["netsh", "wlan", "show", "interfaces"],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=10,
         )
     except Exception as exc:
@@ -47,7 +49,7 @@ def _detect_windows_interfaces() -> list[InterfaceInfo]:
 
     interfaces: list[InterfaceInfo] = []
     cur: dict[str, str] = {}
-    for raw in res.stdout.splitlines():
+    for raw in (res.stdout or "").splitlines():
         line = raw.strip()
         if not line:
             if cur.get("Name"):
